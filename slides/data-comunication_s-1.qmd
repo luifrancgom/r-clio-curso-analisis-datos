@@ -1,0 +1,830 @@
+---
+title: Comunicación con Quarto
+subtitle: Sesión 1
+author:
+  - name: 
+      given: Luis F.
+      family: Gomez L.
+    orcid: 0000-0002-6805-1045
+    email: luis.gomezl@unimilitar.edu.co
+    affiliations:
+      - name: Facultad de Estudios a Distancia
+toc: true
+toc-depth: 1
+slide-level: 2
+format:
+  presentation-umng-revealjs:
+    logo-vertical-strip: ../images/logos/logo-white-vertical.png
+    embed-resources: true
+date: last-modified
+date-format: iso
+lang: es
+bibliography:
+  - ../references/r-clio.bib
+  - ../references/reporte-pinguinos.bib
+  - ../references/reporte-umng.bib
+---
+
+```{r}
+#| label: load-packages
+library(tidyverse)
+```
+
+# Preliminares
+
+## {.smaller .center}
+
+::: {.incremental}
+- Verificar: 
+
+  - ¿La carpeta `data` fue creada?
+  - ¿El archivo `2021-2024_saber-pro-genericas_umng.rds` fue incluido en `data`?
+
+- Descargar archivos: 
+
+  - `reporte_pinguinos.qmd`
+  - `culmen_depth_es.png`
+  - `penguins.png`
+  - `benefits-foreign-language-learning.png`
+  - `plan-improvement-opportunities.png`
+  - `reporte-pinguinos.bib`
+  - `reporte-umng.bib`
+  - `apa.csl`
+:::
+
+## {.smaller .center}
+
+::: {.incremental}
+- Generar carpetas:
+
+  - `reports`
+
+    - Agregar `reporte_pinguinos.qmd`
+    - Crear `reporte_umng-ingles-draft.qmd`
+
+  - `images`
+
+    - Agregar `culmen_depth_es.png`, `penguins.png`, `benefits-foreign-language-learning.png`, `plan-improvement-opportunities.png`
+
+  - `references`
+
+    - Agregar `reporte-pinguinos.bib`, `reporte-umng.bib`, `apa.csl`
+
+  - `021_intro-quarto-r`
+
+    - Crear `001_intro-quarto.qmd` 
+:::
+
+# ¿Qué es Quarto?
+
+## {.smaller .center}
+
+::: {.incremental}
+- [**Quarto**](https://quarto.org) es un sistema de publicación científica y técnica de código abierto [@posit_introduction_2026].
+- Proporciona un marco unificado para combinar en un único archivo de texto plano (`.qmd`) 3 componentes:
+
+  1. **Texto narrativo:** Redactado en Markdown.
+  2. **Código ejecutable:** Escrito en R, Python, Julia u Observable.
+  3. **Resultados dinámicos:** Gráficos, tablas y estimaciones generados al ejecutar el código.
+
+- Se fundamenta en el paradigma de **programación literaria** (*literate programming*): el código y la narrativa se integran para que el documento se lea de principio a fin, manteniendo los resultados sincronizados con los datos [@wickham_r_2023, Cap. 28].
+- Es una herramienta **independiente de R** (no es un paquete de R como `tidyverse`).
+:::
+
+## Problemas que resuelve {.smaller .center}
+
+:::: {.columns}
+
+::: {.column width="50%"}
+#### Flujo de trabajo tradicional
+
+::: {.incremental}
+- El análisis suele terminar **copiando y pegando manualmente** gráficos, tablas y valores desde R hacia Word o diapositivas [@posit_introduction_2026].
+- **Propenso a errores humanos** de transcripción.
+- **Ineficiente:** si se corrigen los datos o se añade una variable, se debe rehacer todo el reporte manualmente [@wickham_r_2023, Cap. 28].
+- Dificulta la auditoría y colaboración entre equipos.
+:::
+:::
+
+::: {.column width="50%"}
+#### Solución aportada por Quarto
+
+::: {.incremental}
+1. **Reproducibilidad:** Los resultados provienen directamente de la ejecución del código. Cualquier persona puede regenerar el documento exacto.
+2. **Actualización permanente:** Si los datos cambian o se ajusta el código, solo se requiere volver a compilar para actualizar tablas, figuras y valores.
+3. **Archivos de texto plano (`.qmd`):** Fáciles de editar, ligeros y auditables mediante sistemas de control de versiones como **Git**.
+:::
+:::
+
+::::
+
+## Renderizar un documento {.smaller .center}
+
+### El flujo de procesamiento en Quarto
+
+- **Renderizar** (en inglés *render*) es el proceso de transformar el archivo fuente `.qmd` en un producto final (HTML, PDF, DOCX), manteniendo intacto el archivo original [@posit_introduction_2026].
+
+![Flujo de renderizado en Quarto desde un archivo `.qmd` hasta los formatos finales [@quarto_core_team_tutorial_2026]](../images/render-qmd_how-it-works.png){.lightbox #fig-render-flow fig-align="center" height="230px"}
+
+## Renderizar un documento {.smaller .center}
+
+### Mecanismos de compilación en Positron
+
+:::: {.columns}
+
+::: {.column width="50%"}
+#### 1. Desde el Editor de Positron
+
+::: {.incremental}
+- Hacer clic en el botón **Preview** en la barra de herramientas superior del **Editor**.
+- O utilizar la combinación de teclas:
+  - macOS: `Cmd + Shift + K`
+  - Windows / Linux: `Ctrl + Shift + K`
+- Abre un visor interactivo sincronizado en tiempo real.
+:::
+:::
+
+::: {.column width="50%"}
+#### 2. Desde el Terminal
+
+::: {.incremental}
+- Ejecutar la interfaz de línea de comandos de Quarto:
+
+  ```bash
+  quarto render reports/reporte_pinguinos.qmd
+  ```
+
+- Quarto procesa el archivo y genera `reporte_pinguinos.html` dentro de la carpeta `reports/`.
+- El archivo fuente `reporte_pinguinos.qmd` permanece intacto.
+:::
+:::
+
+::::
+
+## Formatos de salida para documentos {.smaller .center}
+
+::: {style="font-size: 70%;"}
+
+| Formato | Motor / Base | Descripción y propósito |
+| :---: | :---: | :--- |
+| `html` | HTML5 | Páginas web interactivas; formato predeterminado en Quarto para publicar contenidos en línea. |
+| `pdf` | LaTeX / Typst | Documentos formales para impresión con control preciso de tipografía, márgenes y citas. |
+| `docx` | Open XML | Documentos de Microsoft Word editables por terceros y usuarios no técnicos. |
+| `typst` | Typst | Sistema tipográfico moderno alternativo a LaTeX; genera PDFs ultrarrápidos sin instalar LaTeX. |
+| `odt` | OpenDocument | Documentos de texto basados en estándar abierto compatibles con LibreOffice Writer. |
+| `epub` | EPUB | Libros electrónicos adaptados para dispositivos móviles y lectores digitales. |
+
+: Formatos de salida para documentos en Quarto {#tbl-quarto-document-formats}
+
+:::
+
+## Formatos de salida para documentos {.smaller .center}
+
+### Renderizado multiformato vía Terminal
+
+:::: {.columns}
+
+::: {.column width="50%"}
+::: {.callout-caution}
+## Requisito para compilar a PDF
+Para compilar en formato `pdf` mediante LaTeX se requiere una distribución TeX instalada. Se recomienda **TinyTeX**:
+
+```bash
+quarto install tinytex
+```
+:::
+:::
+
+::: {.column width="50%"}
+::: {.incremental}
+- El argumento `--to` permite compilar a un formato específico:
+
+  ```bash
+  # Renderizar a formato PDF
+  quarto render reports/reporte_pinguinos.qmd --to pdf
+
+  # Renderizar a formato Word
+  quarto render reports/reporte_pinguinos.qmd --to docx
+  
+  # Renderizar a formato OpenDocument
+  quarto render reports/reporte_pinguinos.qmd --to odt
+  
+  # Renderizar a formato HTML
+  quarto render reports/reporte_pinguinos.qmd --to html
+
+  # Renderizar a todos los formatos definidos
+  quarto render reports/reporte_pinguinos.qmd --to all
+  ```
+:::
+:::
+
+::::
+
+# Anatomía de un documento de Quarto
+
+## Anatomía de un archivo `.qmd` {.smaller .center}
+
+- Todo documento de Quarto se estructura en **3 componentes esenciales**:
+
+::: {style="font-size: 80%;"}
+
+| Componente | Delimitador / Sintaxis | Función principal |
+| :--- | :--- | :--- |
+| **Encabezado YAML** | Entre dos líneas `---` al inicio | Define opciones globales, metadatos (título, autor, fecha) y configuración del formato (`code-fold`, `toc`). |
+| **Texto Markdown** | Sintaxis Pandoc Markdown (`#`, `**`, `*`) | Estructura la narrativa, encabezados, tablas, listas, ecuaciones y referencias cruzadas. |
+| **Celdas de código** | Delimitadas por ```` ```{r} ```` y ```` ``` ```` | Bloques ejecutables por `knitr` configurados con opciones hashpipe (`#|`) para generar resultados. |
+
+: Elementos constitutivos de un documento en Quarto [@posit_introduction_2026] {#tbl-elementos-quarto}
+
+:::
+
+## Conjunto de datos `penguins` {.nostretch .center}
+
+::: {#fig-pinguinos-especies layout-ncol=3}
+![Adelia (*Adélie*) - *Pygoscelis adeliae*](../images/adelie.jpg){.lightbox #fig-adelie height="320px"}
+
+![Barbijo (*Chinstrap*) - *Pygoscelis antarcticus*](../images/chinstrap.jpg){.lightbox #fig-chinstrap height="320px"}
+
+![Papúa (*Gentoo*) - *Pygoscelis papua*](../images/gentoo.jpg){.lightbox #fig-gentoo height="320px"}
+
+Especies del género *Pygoscelis* analizadas en `reporte_pinguinos.qmd` [@gorman_ecological_2014; @m_horst_palmer_2022]
+:::
+
+## Encabezado YAML {.smaller .center}
+
+### Caso práctico: `reporte_pinguinos.qmd`
+
+:::: {.columns}
+
+::: {.column width="50%"}
+```yaml
+---
+title: "Paradoja de Simpson: dimensiones del pico en pingüinos"
+author:
+  - Allison M. Horst
+  - Alison Presmanes Hill
+  - Kristen B. Gorman
+date: 2026-11-17
+toc: true
+number-sections: true
+format:
+  html:
+    code-fold: true
+    embed-resources: true
+lang: es
+engine: knitr
+bibliography: ../references/reporte-pinguinos.bib
+csl: ../references/apa.csl
+---
+```
+:::
+
+::: {.column width="50%"}
+::: {style="font-size: 80%;"}
+::: {.incremental}
+- `title`, `author`, `date`: Metadatos del documento.
+- `toc: true`: Genera automáticamente la tabla de contenidos interactiva.
+- `number-sections: true`: Numera secuencialmente cada sección y subsección.
+- `code-fold: true`: Pliega el código R en botones desplegables interactivos en HTML.
+- `embed-resources: true`: Empaqueta imágenes y estilos en un único archivo HTML autocontenido.
+- `lang: es`: Traduce textos automáticos al español ("Figura", "Tabla", "Contenido").
+- `engine`: Especifica el “motor” de cómputo para procesar el código. 
+- `bibliography` y `csl`: Rutas relativas (`../`) hacia la bibliografía BibTeX y el estilo APA.
+:::
+:::
+:::
+
+::::
+
+## Encabezado YAML {.smaller .center}
+
+### Reglas de sintaxis indispensables
+
+:::: {.columns}
+
+::: {.column width="55%"}
+::: {style="font-size: 80%;"}
+::: {.incremental}
+- **Delimitadores (`---`):** Inicia y finaliza con 3 guiones en líneas separadas al inicio absoluto del archivo.
+- **Pares clave-valor (`clave: valor`):** Nombre del atributo seguido de dos puntos y un espacio obligatorio (`:`).
+- **Estructura jerárquica e indentación:** La anidación se define obligatoriamente con **2 espacios** por nivel. **¡Nunca usar tabuladores!**
+- **Secuencias / Listas (`- `):** Múltiples elementos ordenados (como varios autores) se anteceden con guión y espacio.
+- **Tipos de datos admitidos:**
+  - Cadenas explícitas: `"Paradoja de Simpson..."`
+  - Cadenas implícitas: `es`, `knitr`
+  - Booleanos: `true`, `false`
+  - Fechas ISO 8601: `2026-11-17`
+:::
+:::
+:::
+
+::: {.column width="45%"}
+::: {.callout-note}
+## Alcance de las opciones
+- **Fuera de `format:`** Opciones globales aplicables a cualquier formato.
+- **Dentro de `format:`** Opciones específicas aplicables únicamente al formato en el que están anidadas (ej. `html`).
+:::
+:::
+
+::::
+
+## Texto Markdown {.smaller .center}
+
+### Jerarquía y formato de texto
+
+:::: {.columns}
+
+::: {.column width="50%"}
+#### Encabezados jerárquicos
+
+```markdown
+# Introducción
+
+# Datos
+
+# Paradoja de Simpson
+
+## Asociación global
+
+## Asociación por especie
+
+# Conclusión
+```
+::: {style="font-size: 80%;"}
+::: {.incremental}
+- El número de símbolos `#` determina el nivel del encabezado (`#` = `<h1>`, `##` = `<h2>`).
+- Se vinculan directamente con `toc: true` y `number-sections: true`.
+:::
+:::
+:::
+
+::: {.column width="50%"}
+#### Formato tipográfico básico
+
+::: {style="font-size: 80%;"}
+::: {.incremental}
+- **Negrita (`**texto**`):** Para destacar conceptos clave (`**paradoja de Simpson**`, `**pendiente negativa**`).
+- **Cursiva (`*texto*`):** Para nombres científicos en latín (`*Pygoscelis*`, `*Adélie*`, `*Chinstrap*`, `*Gentoo*`) o categorías en inglés (`*female*`, `*male*`).
+- **Código en línea (`` `código` ``):** Para citar variables, funciones o paquetes (`penguins`, `bill_len`, `bill_dep`, `NA`).
+- **Ecuaciones en LaTeX:** En línea (`$\hat{\beta}_1 = -0.0850$`) o en bloque (`$$ ... $$`).
+:::
+:::
+:::
+
+::::
+
+## Texto Markdown {.smaller .center}
+
+### Imágenes y tablas
+
+::: {.fragment}
+#### Imágenes con atributos
+
+```markdown
+![Dimensiones anatómicas del culmen](../images/culmen_depth_es.png){#fig-culmen fig-align="center" width="60%"}
+```
+
+- Referencia cruzada en el texto mediante `@fig-culmen`.
+:::
+
+::: {.fragment}
+#### Tablas de barras (*pipe tables*)
+
+```markdown
+| Variable | Descripción | NAs |
+| :--- | :--- | :---: |
+| `species` | Especie de pingüino | 0 |
+| `bill_len` | Longitud culmen (mm) | 2 |
+
+: Variables del conjunto de datos {#tbl-variables}
+```
+
+- Referencia cruzada en el texto mediante `@tbl-variables`.
+:::
+
+## Texto Markdown {.smaller .center}
+
+### Bloques de llamas y bibliografía
+
+::: {.fragment}
+#### Bloques de llamada (*callouts*)
+
+```markdown
+::: {.callout-note}
+Nota introductoria o aclaración.
+:::
+
+::: {.callout-warning}
+Advertencia importante sobre los datos.
+:::
+```
+
+- 5 variantes: `note`, `tip`, `warning`, `caution`, `important`.
+:::
+
+::: {.fragment}
+#### Citas bibliográficas
+
+```markdown
+[@m_horst_palmer_2022]
+[@wickham_r_2023, Cap. 28]
+```
+
+- Vinculadas a `bibliography: ../references/...` y formateadas con normas APA vía `csl`.
+:::
+
+## Celdas de código {.smaller .center}
+
+### Estructura y opciones hashpipe (`#|`)
+
+:::: {.columns}
+
+::: {.column width="55%"}
+````qmd
+```{{r}}
+#| label: fig-asociacion-global
+#| fig-cap: "Asociación global entre longitud y altura del pico."
+#| warning: false
+#| message: false
+penguins |>
+  ggplot(
+    mapping = aes(
+      x = bill_len,
+      y = bill_dep
+    )
+  ) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(
+    x = "Longitud pico (mm)",
+    y = "Altura pico (mm)"
+  )
+```
+````
+:::
+
+::: {.column width="45%"}
+::: {style="font-size: 70%;"}
+::: {.incremental}
+- **Delimitadores:** Inicia con ```` ```{r} ```` y cierra con ```` ``` ````.
+- **Sintaxis hashpipe (`#|`):** Estandariza la configuración de celda con pares `clave: valor` de YAML.
+- `#| label: fig-...`: Identificador único con prefijo `fig-` que habilita la numeración automática y referencia cruzada (`@fig-asociacion-global`).
+- `#| fig-cap: "..."`: Leyenda visible al pie del gráfico.
+- `#| warning: false`: Suprime avisos y advertencias (por ejemplo, observaciones omitidas por valores `NA`).
+- `#| message: false`: Suprime mensajes informativos emitidos por paquetes de R.
+:::
+:::
+:::
+
+::::
+
+## Celdas de código {.smaller .center}
+
+- Aunque `code-fold: true` en el YAML pliega globalmente el código en HTML, cada celda puede controlar su propio comportamiento:
+
+::: {style="font-size: 80%;"}
+| Opción de celda | Comportamiento en el documento final |
+| :--- | :--- |
+| `#| echo: true` | Muestra el código fuente (comportamiento predeterminado). |
+| `#| echo: false` | Oculta el código por completo; solo muestra la salida generada (figura, tabla o valor). |
+| `#| code-fold: false` | Desactiva el botón de plegado; el código se muestra siempre visible y desplegado. |
+| `#| code-fold: show` | Muestra el código desplegado al abrir el documento, pero conserva el botón para quien desee plegarlo. |
+| `#| eval: false` | Muestra el código pero **no lo ejecuta** en la sesión de R (útil para ejemplos y sintaxis). |
+
+: Opciones de control de visibilidad y evaluación en celdas de código de Quarto {#tbl-opciones-celda}
+:::
+
+# Documentos HTML con Quarto
+
+## Escritura con Markdown {.smaller .center}
+
+#### Estructura general del documento
+
+``` {.markdown .code-overflow-wrap}
+---
+title: "Resultados Saber Pro: Competencia Genérica en Inglés (UMNG 2021-2024)"
+date: 2026-11-25
+format:
+  html:
+    code-fold: true
+    embed-resources: true
+lang: es
+engine: knitr
+---
+
+# Introducción
+
+
+
+# Marco de Evaluación de la Competencia
+
+
+
+# Beneficios del Aprendizaje de Lenguas Extranjeras
+
+
+
+# Resultados Saber Pro UMNG (2021-2024)
+
+
+
+## Estimación de Estadísticos Descriptivos Agregados
+
+
+
+# Oportunidades de Mejora para Pregrado
+```
+
+## Escritura con Markdown {.smaller .center}
+
+#### Narrativa en Markdown
+
+- Introducción
+- Marco de Evaluación de la Competencia
+- Beneficios del Aprendizaje de Lenguas Extranjeras
+  - Incluír imagen `../images/benefits-foreign-language-learning.png`
+- Resultados Saber Pro UMNG (2021-2024)
+- Estimación de Estadísticos Descriptivos Agregados
+  - Se incluyen expresiones de ecuaciones en $\LaTeX{}$ pero sin renderizar
+- Oportunidades de Mejora para Pregrado
+  - Incluír imagen `../images/plan-improvement-opportunities.png` 
+
+## Control del documento con YAML {.smaller .center}
+
+#### Encabezado global del reporte
+
+``` {.yaml .code-overflow-wrap}
+---
+title: "Resultados Saber Pro: Competencia Genérica en Inglés (UMNG 2021-2024)"
+date: 2026-11-25
+toc: true
+number-sections: true
+format:
+  html:
+    code-fold: true
+    embed-resources: true
+lang: es
+engine: knitr
+bibliography: ../references/reporte-umng.bib
+csl: ../references/apa.csl
+---
+```
+
+## Incorporación de celdas de código {.smaller .center}
+
+#### Carga de paquetes, importación y selección
+
+:::: {.columns}
+
+::: {.column width="40%"}
+#### Carga de paquetes
+
+``` {.r .code-overflow-wrap}
+#| label: cargar-paquetes
+#| message: false
+library(tidyverse)
+library(knitr)
+```
+:::
+
+::: {.column width="60%"}
+#### Importación y selección
+
+``` {.r .code-overflow-wrap}
+#| label: importar-seleccionar
+saber_pro_ingles_2021_2024_umng <- read_rds(
+  file = "../data/2021-2024_saber-pro-genericas_umng.rds"
+) |>
+  select(
+    ano,
+    estu_consecutivo,
+    mod_ingles_desem,
+    mod_ingles_punt
+  )
+```
+:::
+
+::::
+
+## Incorporación de celdas de código {.smaller .center}
+
+#### Visualización con `ggplot2`
+
+``` {.r .code-overflow-wrap}
+#| label: fig-distribucion
+#| fig-cap: "Distribución del puntaje en el módulo de inglés en la UMNG desagregado por nivel de desempeño (2021-2024)."
+#| fig-height: 7
+#| warning: false
+## Paleta primaria UMNG ----
+paleta_primaria_umng <- c("#043074", "#fdc600", "#0d5e30", "#ee2a24", "#000000", "#ffffff")
+
+## Histograma ---
+saber_pro_ingles_2021_2024_umng |>
+  ggplot(mapping = aes(x = mod_ingles_punt)) +
+  geom_histogram(
+    mapping = aes(fill = mod_ingles_desem),
+    color = "black",
+    boundary = 0,
+    bins = 40
+  ) +
+  scale_fill_manual(values = paleta_primaria_umng[1:4]) +
+  facet_wrap(facets = vars(ano), nrow = 4) +
+  labs(
+    x = "Puntaje (rango [0, 300])", y = "Frecuencia",
+    fill = "Nivel de desempeño",
+    title = "Distribución de puntajes en inglés - UMNG",
+    caption = "Fuente: ICFES Saber Pro (2021-2024)"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Incorporación de celdas de código {.smaller .center}
+
+#### Transformación y tablas con `kable()`
+
+:::: {.columns}
+
+::: {.column width="45%"}
+#### Agrupación y resumen
+
+``` {.r .code-overflow-wrap}
+#| label: agrupar-colapsar
+saber_pro_ingles_agrupado_2021_2024_umng <- 
+  saber_pro_ingles_2021_2024_umng |>
+  group_by(ano) |>
+  summarise(
+    mean_floor = as.integer(
+      mean(mod_ingles_punt)
+    ),
+    sd_floor = as.integer(
+      sd(mod_ingles_punt)
+    )
+  )
+```
+:::
+
+::: {.column width="55%"}
+#### Construcción de tabla con kable()
+
+``` {.r .code-overflow-wrap}
+#| label: tbl-resumen
+#| tbl-cap: "Media y desviación estándar truncadas (piso) del puntaje del módulo de inglés por año en la UMNG según las @eq-media-piso y @eq-desviacion-piso."
+saber_pro_ingles_agrupado_2021_2024_umng |>
+  kable(
+    format = "pipe",
+    col.names = c(
+      "**Año ($j$)**",
+      "**Media ($\\bar{x}_{j, \\text{piso}}$)**",
+      "**Desviación estándar ($s_{j, \\text{piso}}$)**"
+    ),
+    align = c("c", "c", "c")
+  )
+```
+:::
+
+::::
+
+## Bloques de llamada {.smaller .center}
+
+``` {.markdown .code-overflow-wrap}
+::: {.callout-warning}
+### Aviso preliminar
+El presente reporte constituye un ejercicio analítico preliminar y no representa un documento oficial ni una versión definitiva.
+:::
+```
+
+::: {.callout-warning}
+### Aviso preliminar
+El presente reporte constituye un ejercicio analítico preliminar y no representa un documento oficial ni una versión definitiva.
+:::
+
+## Referencias cruzadas {.smaller .center}
+
+#### Referencias cruzadas en figuras estáticas
+
+``` {.markdown .code-overflow-wrap}
+... agrupadas en 3 dimensiones (ver @fig-beneficios):
+
+![Beneficios formativos, económicos y cognitivos del aprendizaje de lenguas extranjeras adaptado de @oecd_pisa_2021.](../images/benefits-foreign-language-learning.png){#fig-beneficios fig-align="center" width="60%"}
+
+... oportunidades de mejora estructurado en 3 fases (ver @fig-plan):
+
+![Ruta secuencial de oportunidades de mejora en 3 fases para estudiantes de pregrado de la UMNG.](../images/plan-improvement-opportunities.png){#fig-plan fig-align="center" width="95%"}
+```
+
+- `@fig-beneficios` $\rightarrow$ Figura 1
+- `@fig-plan` $\rightarrow$ Figura 3
+
+## Referencias cruzadas {.smaller .center}
+
+#### Referencias cruzadas en gráficos generados con código
+
+- `@fig-distribucion` $\rightarrow$ Figura 2
+
+```r
+#| label: fig-distribucion
+#| fig-cap: "Distribución del puntaje en el módulo de inglés en la UMNG desagregado por nivel de desempeño (2021-2024)."
+#| fig-height: 7
+#| warning: false
+## Histograma ---
+saber_pro_ingles_2021_2024_umng |>
+  ggplot(
+    mapping = aes(x = mod_ingles_punt)
+  ) +
+  geom_histogram(
+    mapping = aes(fill = mod_ingles_desem),
+    color = "black",
+    boundary = 0,
+    bins = 40
+  ) +
+  .
+  .
+  .
+```
+
+
+## Referencias cruzadas {.smaller .center}
+
+#### Referencias cruzadas en tablas generados con código
+
+- `@tbl-resumen` $\rightarrow$ Tabla 1
+
+```r
+#| label: tbl-resumen
+#| tbl-cap: "Media y desviación estándar truncadas (piso) del puntaje del módulo de inglés por año en la UMNG según las @eq-media-piso y @eq-desviacion-piso."
+saber_pro_ingles_agrupado_2021_2024_umng |>
+  kable(
+    format = "pipe",
+    col.names = c(
+      "**Año ($j$)**",
+      "**Media ($\\bar{x}_{j, \\text{piso}}$)**",
+      "**Desviación estándar ($s_{j, \\text{piso}}$)**"
+    ),
+    align = c("c", "c", "c")
+  )
+```
+
+
+## Referencias cruzadas {.smaller .center}
+
+- Ecuaciones en línea con [MathJaX](https://www.mathjax.org/):
+
+  - `$ ... $`
+  
+     - `$x_{ij} \in [0, 300]$`: $x_{ij} \in [0, 300]$
+     - `$i$`, `$j$`: $i$, $j$
+     - `$j \in \{2021, 2022, 2023, 2024\}$`: $j \in \{2021, 2022, 2023, 2024\}$
+     - `$i \in \{1, 2, \dots, n_j\}$`: $i \in \{1, 2, \dots, n_j\}$
+     - `$\lfloor \cdot \rfloor$`: $\lfloor \cdot \rfloor$
+     - `$\bar{x}_j = \frac{1}{n_j} \sum_{i=1}^{n_j} x_{ij}$`: $\bar{x}_j = \frac{1}{n_j} \sum_{i=1}^{n_j} x_{ij}$ 
+
+## Referencias cruzadas {.smaller .center}
+
+- Ecuaciones en línea con [MathJaX](https://www.mathjax.org/)
+
+  - `@eq-media-piso` $\rightarrow$ Ecuación 1, `@eq-media-piso` $\rightarrow$ Ecuación 2 
+
+  ```markdown
+  $$
+  \bar{x}_{j, \text{piso}} = \left\lfloor \frac{1}{n_j} \sum_{i=1}^{n_j} x_{ij} \right\rfloor
+  $$ {#eq-media-piso}
+  ```
+
+  $$
+  \bar{x}_{j, \text{piso}} = \left\lfloor \frac{1}{n_j} \sum_{i=1}^{n_j} x_{ij} \right\rfloor
+  $$ {#eq-media-piso}
+  ```markdown
+  $$
+  s_{j, \text{piso}} = \left\lfloor \sqrt{\frac{1}{n_j - 1} \sum_{i=1}^{n_j} (x_{ij} - \bar{x}_j)^2} \right\rfloor
+  $$ {#eq-desviacion-piso}
+  ```
+
+  $$
+  s_{j, \text{piso}} = \left\lfloor \sqrt{\frac{1}{n_j - 1} \sum_{i=1}^{n_j} (x_{ij} - \bar{x}_j)^2} \right\rfloor
+  $$ {#eq-desviacion-piso}
+
+## Citas bibliográficas {.smaller .center}
+
+- Creación de archivos `.bib` con Zotero
+- Citation Style Language (CSL)
+
+  - [Zotero Style Repository](https://www.zotero.org/styles) 
+
+- `[@icfes_guiorientacion_2024, p. 57]` $\rightarrow$ (ICFES, 2024, p. 57)
+- `[@oecd_pisa_2021, pp. 10-11]` $\rightarrow$ (OECD, 2021, pp. 10-11)  
+
+## Estilo CSS {.smaller .center}
+
+#### Justificar párrafos en HTML
+
+```` {.markdown .code-overflow-wrap}
+```{=html}
+<style>
+  p { 
+    text-align: justify;
+  }
+</style>
+```
+````
+
+# Referencias
