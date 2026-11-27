@@ -742,7 +742,6 @@ saber_pro_ingles_2021_2024_umng |>
   .
 ```
 
-
 ## Referencias cruzadas {.smaller .center}
 
 #### Referencias cruzadas en tablas generados con código
